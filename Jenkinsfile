@@ -47,10 +47,20 @@ pipeline {
 
           # Call endpoints that the repo documents (these trigger retry scenarios)
           Write-Output "Calling simple-retry..."
-          curl "http://localhost:8081/movies/3?retryType=simple-retry" --max-time 10
+          try {
+            $response1 = Invoke-WebRequest -Uri "http://localhost:8081/movies/3?retryType=simple-retry" -UseBasicParsing -TimeoutSec 10
+            Write-Output "Response: $($response1.StatusCode)"
+          } catch {
+            Write-Output "Error calling simple-retry: $_"
+          }
 
           Write-Output "Calling retry-with-fallback..."
-          curl "http://localhost:8081/movies/4?retryType=retry-with-fallback" --max-time 10
+          try {
+            $response2 = Invoke-WebRequest -Uri "http://localhost:8081/movies/4?retryType=retry-with-fallback" -UseBasicParsing -TimeoutSec 10
+            Write-Output "Response: $($response2.StatusCode)"
+          } catch {
+            Write-Output "Error calling retry-with-fallback: $_"
+          }
 
           Start-Sleep -Seconds 3
 
