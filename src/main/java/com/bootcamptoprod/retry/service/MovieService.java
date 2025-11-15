@@ -1,11 +1,5 @@
 package com.bootcamptoprod.retry.service;
 
-import com.bootcamptoprod.retry.client.MovieApiClient;
-import com.bootcamptoprod.retry.entity.Movie;
-import com.bootcamptoprod.retry.exception.MovieNotFoundException;
-import io.github.resilience4j.retry.RetryRegistry;
-import io.github.resilience4j.retry.annotation.Retry;
-import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +7,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
+
+import com.bootcamptoprod.retry.client.MovieApiClient;
+import com.bootcamptoprod.retry.entity.Movie;
+import com.bootcamptoprod.retry.exception.MovieNotFoundException;
+
+import io.github.resilience4j.retry.RetryRegistry;
+import io.github.resilience4j.retry.annotation.Retry;
+import jakarta.annotation.PostConstruct;
 
 @Service
 public class MovieService {
@@ -110,6 +112,14 @@ public class MovieService {
         eventPublisher.onRetry(event -> System.out.println("Simple Retry - On Retry. Event Details: " + event));
         eventPublisher.onSuccess(event -> System.out.println("Simple Retry - On Success. Event Details: " + event));
         eventPublisher.onIgnoredError(event -> System.out.println("Simple Retry - On Ignored Error. Event Details: " + event));
+
+        // Also publish events for the simpleRetry instance so the Jenkins console shows retry lifecycle events
+        io.github.resilience4j.retry.Retry.EventPublisher simpleEventPublisher = retryRegistry.retry("simpleRetry").getEventPublisher();
+        simpleEventPublisher.onEvent(event -> System.out.println("SimpleRetry Instance - On Event. Event Details: " + event));
+        simpleEventPublisher.onError(event -> System.out.println("SimpleRetry Instance - On Error. Event Details: " + event));
+        simpleEventPublisher.onRetry(event -> System.out.println("SimpleRetry Instance - On Retry. Event Details: " + event));
+        simpleEventPublisher.onSuccess(event -> System.out.println("SimpleRetry Instance - On Success. Event Details: " + event));
+        simpleEventPublisher.onIgnoredError(event -> System.out.println("SimpleRetry Instance - On Ignored Error. Event Details: " + event));
     }
 
 }

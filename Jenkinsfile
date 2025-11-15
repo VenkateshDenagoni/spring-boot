@@ -45,19 +45,23 @@ pipeline {
             exit 1
           }
 
+          # Give the application a short extra buffer to finish initialization
+          Write-Output "App is healthy. Waiting 5 more seconds for full initialization..."
+          Start-Sleep -Seconds 5
+
           # Call endpoints that the repo documents (these trigger retry scenarios)
           Write-Output "Calling simple-retry..."
           try {
-            $response1 = Invoke-WebRequest -Uri "http://localhost:8081/movies/3?retryType=simple-retry" -UseBasicParsing -TimeoutSec 10
-            Write-Output "Response: $($response1.StatusCode)"
+            $response1 = Invoke-WebRequest -Uri "http://localhost:8081/movies/1?retryType=simple-retry" -UseBasicParsing -TimeoutSec 30
+            Write-Output "Response: $($response1.StatusCode) - $($response1.Content)"
           } catch {
             Write-Output "Error calling simple-retry: $_"
           }
 
           Write-Output "Calling retry-with-fallback..."
           try {
-            $response2 = Invoke-WebRequest -Uri "http://localhost:8081/movies/4?retryType=retry-with-fallback" -UseBasicParsing -TimeoutSec 10
-            Write-Output "Response: $($response2.StatusCode)"
+            $response2 = Invoke-WebRequest -Uri "http://localhost:8081/movies/4?retryType=retry-with-fallback" -UseBasicParsing -TimeoutSec 30
+            Write-Output "Response: $($response2.StatusCode) - $($response2.Content)"
           } catch {
             Write-Output "Error calling retry-with-fallback: $_"
           }
@@ -65,7 +69,9 @@ pipeline {
           Start-Sleep -Seconds 3
 
           # Stop app
+          Write-Output "Stopping application..."
           $proc | Stop-Process -Force
+          Write-Output "Application stopped."
         '''
       }
     }
