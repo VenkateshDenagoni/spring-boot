@@ -34,7 +34,7 @@ pipeline {
           $ok = $false
           for ($i=0; $i -lt 40; $i++) {
             try {
-              $r = Invoke-WebRequest -Uri http://localhost:8080/actuator/health -UseBasicParsing -TimeoutSec 3
+              $r = Invoke-WebRequest -Uri http://localhost:8081/actuator/health -UseBasicParsing -TimeoutSec 3
               if ($r.StatusCode -eq 200) { $ok = $true; break }
             } catch {}
             Start-Sleep -Seconds 1
@@ -47,10 +47,10 @@ pipeline {
 
           # Call endpoints that the repo documents (these trigger retry scenarios)
           Write-Output "Calling simple-retry..."
-          curl "http://localhost:8080/movies/3?retryType=simple-retry" --max-time 10
+          curl "http://localhost:8081/movies/3?retryType=simple-retry" --max-time 10
 
           Write-Output "Calling retry-with-fallback..."
-          curl "http://localhost:8080/movies/4?retryType=retry-with-fallback" --max-time 10
+          curl "http://localhost:8081/movies/4?retryType=retry-with-fallback" --max-time 10
 
           Start-Sleep -Seconds 3
 
